@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gece Kıyısı - Ücretsiz Türkçe Manga</title>
+<meta name="description" content="Ücretsiz Türkçe manga ve webtoon oku. En güncel çeviriler Gece Kıyısı'nda!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d12;--bg2:#16161f;--bg3:#1e1e2a;--card:#1a1a26;--accent:#e63946;--accent2:#ff6b6b;--text:#e8e8f0;--muted:#888899;--border:#2a2a3a;--success:#2ec4b6;--radius:10px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+.page{display:none}
+.page.active{display:block}
+/* HEADER */
+.site-header{position:sticky;top:0;z-index:100;background:rgba(13,13,18,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 16px;height:60px;display:flex;align-items:center;gap:12px}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);letter-spacing:1px;white-space:nowrap;flex-shrink:0;cursor:pointer}
+.logo span{color:var(--text)}
+.search-wrap{flex:1;position:relative;max-width:400px}
+.search-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 14px 8px 36px;color:var(--text);font-family:'Nunito',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--accent)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);max-height:320px;overflow-y:auto;z-index:200;display:none}
+.search-results.show{display:block}
+.search-item{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;transition:background .15s;border-bottom:1px solid var(--border)}
+.search-item:last-child{border-bottom:none}
+.search-item:hover{background:var(--card)}
+.search-item img{width:36px;height:54px;object-fit:cover;border-radius:4px;flex-shrink:0}
+.search-item-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-item-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.nav-links{display:flex;gap:4px;align-items:center;flex-shrink:0}
+.nav-links a{padding:6px 10px;border-radius:6px;font-size:13px;font-weight:700;color:var(--muted);transition:all .2s;white-space:nowrap;cursor:pointer}
+.nav-links a:hover,.nav-links a.active{color:var(--text);background:var(--bg3)}
+/* LAYOUT */
+.container{max-width:1100px;margin:0 auto;padding:0 14px}
+.section-title{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.section-title h2{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;color:var(--text)}
+.section-title .line{flex:1;height:1px;background:var(--border)}
+.section-title a{font-size:12px;color:var(--accent);font-weight:700;padding:4px 10px;border:1px solid var(--accent);border-radius:20px;transition:all .2s;cursor:pointer}
+.section-title a:hover{background:var(--accent);color:white}
+/* CARDS */
+.manga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.manga-card{background:var(--card);border-radius:var(--radius);overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:pointer;position:relative}
+.manga-card:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(230,57,70,.25)}
+.manga-card .cover-wrap{position:relative;aspect-ratio:2/3;overflow:hidden}
+.manga-card .cover-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.manga-card:hover .cover-wrap img{transform:scale(1.05)}
+.status-badge{position:absolute;top:8px;left:8px;font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;background:var(--accent);color:white}
+.status-badge.completed{background:var(--success)}
+.bookmark-btn{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border:none;color:var(--muted);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.bookmark-btn.saved{color:var(--accent)}
+.bookmark-btn:hover{background:rgba(0,0,0,.85);color:var(--accent)}
+.card-info{padding:8px 10px 10px}
+.card-title{font-size:12px;font-weight:800;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:4px}
+.card-chapter{font-size:11px;color:var(--accent);font-weight:700}
+.card-date{font-size:10px;color:var(--muted);margin-top:2px}
+/* GENRE PILLS */
+.genre-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.genre-pill{padding:5px 14px;border-radius:20px;border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .2s;background:var(--bg2)}
+.genre-pill:hover,.genre-pill.active{background:var(--accent);border-color:var(--accent);color:white}
+/* UPDATED LIST */
+.updated-list{display:flex;flex-direction:column;gap:10px}
+.updated-item{display:flex;gap:12px;background:var(--card);border-radius:var(--radius);padding:10px;cursor:pointer;transition:background .2s;align-items:center}
+.updated-item:hover{background:var(--bg3)}
+.updated-item img{width:48px;height:68px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.updated-info{flex:1;min-width:0}
+.updated-title{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.updated-chapter{font-size:12px;color:var(--accent);font-weight:700;margin-top:3px}
+.updated-date{font-size:11px;color:var(--muted);margin-top:2px}
+.updated-genres{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.genre-tag{font-size:10px;padding:1px 6px;border-radius:4px;background:var(--bg3);color:var(--muted);font-weight:600}
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--bg2) 0%,var(--bg3) 100%);border-bottom:1px solid var(--border);padding:24px 0;margin-bottom:28px}
+.hero-inner{display:flex;align-items:center;gap:20px}
+.hero-cover{width:110px;flex-shrink:0;border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 30px rgba(230,57,70,.3)}
+.hero-cover img{width:100%}
+.hero-badge{display:inline-block;background:var(--accent);color:white;font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;margin-bottom:8px;letter-spacing:.5px}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;line-height:1.1;margin-bottom:8px}
+.hero-desc{font-size:12px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:12px}
+.hero-btn{display:inline-block;background:var(--accent);color:white;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:800;transition:opacity .2s;cursor:pointer;border:none;font-family:'Nunito',sans-serif}
+.hero-btn:hover{opacity:.85}
+.stats-row{display:flex;gap:12px;font-size:11px;color:var(--muted);margin-bottom:8px}
+section{padding:20px 0}
+/* DETAIL */
+.manga-detail-top{display:flex;gap:20px;margin-bottom:24px}
+.manga-detail-cover{width:130px;flex-shrink:0;border-radius:var(--radius);overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.manga-detail-cover img{width:100%}
+.manga-detail-info{flex:1;min-width:0}
+.manga-detail-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;margin-bottom:8px;line-height:1.1}
+.manga-detail-meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+.manga-detail-meta strong{color:var(--text)}
+.genre-list{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.genre-tag-lg{font-size:11px;padding:3px 10px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-weight:700}
+.manga-detail-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn-primary{background:var(--accent);color:white;border:none;padding:9px 18px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:opacity .2s}
+.btn-primary:hover{opacity:.85}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);padding:9px 18px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-outline.saved{border-color:var(--accent);color:var(--accent)}
+.manga-desc{font-size:13px;color:var(--muted);line-height:1.7;background:var(--bg2);border-radius:var(--radius);padding:14px;margin-bottom:20px;border:1px solid var(--border)}
+/* CHAPTERS */
+.chapter-list{display:flex;flex-direction:column;gap:6px}
+.chapter-item{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:8px;padding:12px 14px;cursor:pointer;transition:background .2s;border:1px solid transparent}
+.chapter-item:hover{background:var(--bg3);border-color:var(--border)}
+.chapter-item.read{opacity:.55}
+.chapter-item-title{font-size:13px;font-weight:700}
+.chapter-item-date{font-size:11px;color:var(--muted);margin-top:2px}
+.chapter-item-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.read-badge{font-size:10px;color:var(--success);font-weight:700}
+/* READER */
+.reader-header{position:sticky;top:0;z-index:100;background:rgba(13,13,18,0.97);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px}
+.reader-header-info{flex:1;min-width:0}
+.reader-header-title{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-header-chapter{font-size:11px;color:var(--accent);font-weight:700}
+.reader-pages{max-width:800px;margin:0 auto;padding-bottom:80px}
+.reader-pages img{width:100%;display:none}.reader-pages img.active{display:block}
+.reader-tap-zone{position:fixed;top:60px;bottom:60px;width:10%;z-index:50;cursor:pointer}
+.reader-tap-left{left:0}
+.reader-tap-right{right:0}
+.reader-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(13,13,18,0.97);border-top:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px;z-index:100}
+.reader-nav button{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:9px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s}
+.reader-nav button:hover{background:var(--accent);border-color:var(--accent)}
+.reader-nav button:disabled{opacity:.3;cursor:not-allowed}
+.reader-nav button:disabled:hover{background:var(--bg3);border-color:var(--border)}
+.reader-chapter-select{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:9px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;outline:none;cursor:pointer}
+/* FILTER */
+.filter-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.filter-select{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:8px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;outline:none;cursor:pointer}
+/* MISC */
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state .icon{font-size:40px;margin-bottom:12px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:30px;font-size:13px;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+.toast.show{opacity:1}
+.site-footer{background:var(--bg2);border-top:1px solid var(--border);padding:20px 16px;text-align:center;font-size:12px;color:var(--muted);margin-top:40px}
+.back-btn{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:700;padding:6px 10px;border-radius:8px;transition:all .2s;background:transparent;border:none;cursor:pointer;font-family:'Nunito',sans-serif;margin-bottom:10px}
+.back-btn:hover{color:var(--text);background:var(--bg3)}
+.stat-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);background:var(--bg3);padding:3px 8px;border-radius:20px}
+.end-card{background:var(--bg2);border-top:1px solid var(--border);padding:30px 20px;text-align:center;margin-top:20px}
+.end-card h3{font-family:'Bebas Neue',sans-serif;font-size:22px;margin-bottom:8px}
+.end-card p{font-size:13px;color:var(--muted);margin-bottom:16px}
+.end-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.end-btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;border:none;font-family:'Nunito',sans-serif}
+@media(max-width:500px){.hero-title{font-size:22px}.manga-grid{grid-template-columns:repeat(3,1fr);gap:10px}.nav-links a{padding:5px 7px;font-size:11px}.logo{font-size:20px}}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ══ HEADER ══ -->
+<header class="site-header">
+  <div class="logo" onclick="showPage('home')">GECE<span>KIYISI</span></div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="searchInput" type="text" placeholder="Manga ara...">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <nav class="nav-links">
+    <a id="nav-home" class="active" onclick="showPage('home')">Ana Sayfa</a>
+    <a id="nav-list" onclick="showPage('list')">Seriler</a>
+    <a id="nav-bookmarks" onclick="showPage('bookmarks')">♥</a>
+  </nav>
+</header>
+
+<!-- ══ HOME PAGE ══ -->
+<div id="page-home" class="page active">
+  <div class="hero" id="hero-section"></div>
+  <div class="container">
+    <section>
+      <div class="genre-filter" id="home-genre-filter"></div>
+    </section>
+    <section>
+      <div class="section-title">
+        <h2>🔥 Son Güncellenenler</h2>
+        <div class="line"></div>
+        <a onclick="showPage('list')">Tümü</a>
+      </div>
+      <div class="updated-list" id="recently-updated"></div>
+    </section>
+    <section>
+      <div class="section-title">
+        <h2>⭐ Popüler Seriler</h2>
+        <div class="line"></div>
+        <a onclick="showPage('list')">Tümü</a>
+      </div>
+      <div class="manga-grid" id="popular-grid"></div>
+    </section>
+    <section>
+      <div class="section-title">
+        <h2>🆕 Yeni Eklenenler</h2>
+        <div class="line"></div>
+      </div>
+      <div class="manga-grid" id="new-grid"></div>
+    </section>
+  </div>
+  <footer class="site-footer">© 2025 Gece Kıyısı · Ücretsiz Türkçe Manga</footer>
+</div>
+
+<!-- ══ LIST PAGE ══ -->
+<div id="page-list" class="page">
+  <div class="container" style="padding-top:20px;padding-bottom:40px">
+    <div class="section-title" style="margin-bottom:16px">
+      <h2>📚 Tüm Seriler</h2>
+      <div class="line"></div>
+      <span style="font-size:12px;color:var(--muted)" id="list-count"></span>
+    </div>
+    <div class="filter-bar">
+      <select class="filter-select" id="sort-select" onchange="renderList()">
+        <option value="updated">En Son Güncellenen</option>
+        <option value="popular">En Popüler</option>
+        <option value="az">A-Z</option>
+      </select>
+      <select class="filter-select" id="status-select" onchange="renderList()">
+        <option value="all">Tüm Durumlar</option>
+        <option value="ongoing">Devam Ediyor</option>
+        <option value="completed">Tamamlandı</option>
+      </select>
+    </div>
+    <div class="genre-filter" id="list-genre-filter"></div>
+    <div class="manga-grid" id="list-grid"></div>
+  </div>
+  <footer class="site-footer">© 2025 Gece Kıyısı · Ücretsiz Türkçe Manga</footer>
+</div>
+
+<!-- ══ MANGA DETAIL PAGE ══ -->
+<div id="page-manga" class="page">
+  <div class="container" style="padding-top:20px;padding-bottom:40px" id="manga-detail-content"></div>
+  <footer class="site-footer">© 2025 Gece Kıyısı · Ücretsiz Türkçe Manga</footer>
+</div>
+
+<!-- ══ READER PAGE ══ -->
+<div id="page-reader" class="page">
+  <div class="reader-header">
+    <button class="back-btn" style="margin:0" onclick="goBackFromReader()">←</button>
+    <div class="reader-header-info">
+      <div class="reader-header-title" id="r-title"></div>
+      <div class="reader-header-chapter" id="r-chapter"></div>
+    </div>
+  </div>
+  <div style="position:relative">
+    <div class="reader-pages" id="reader-pages"></div>
+    <div class="reader-tap-zone reader-tap-left" id="tap-left" onclick="readerTapZone(-1)"></div>
+    <div class="reader-tap-zone reader-tap-right" id="tap-right" onclick="readerTapZone(1)"></div>
+  </div>
+  <div id="page-counter" style="text-align:center;padding:8px;color:var(--muted);font-size:13px;font-weight:700"></div><div id="reader-end-card"></div>
+  <div class="reader-nav">
+    <button id="btn-prev" onclick="goPageBtn(-1)">‹ Önceki</button>
+    <select class="reader-chapter-select" id="chapter-select" onchange="openReader(currentMangaId, parseInt(this.value))"></select>
+    <button id="btn-next" onclick="goPageBtn(1)">Sonraki ›</button>
+  </div>
+</div>
+
+<!-- ══ BOOKMARKS PAGE ══ -->
+<div id="page-bookmarks" class="page">
+  <div class="container" style="padding-top:20px;padding-bottom:40px">
+    <div class="section-title" style="margin-bottom:20px">
+      <h2>♥ Kaydedilenler</h2>
+      <div class="line"></div>
+      <span style="font-size:12px;color:var(--muted)" id="bm-count"></span>
+    </div>
+    <div class="manga-grid" id="bookmarks-grid"></div>
+  </div>
+  <footer class="site-footer">© 2025 Gece Kıyısı · Ücretsiz Türkçe Manga</footer>
+</div>
+
+<script>
+// ══ DATA ══
+const MANGA_DATA = [
+  {id:"kalbim-kiriliyor",type:"manga",title:"Kalbim Kırılıyor Yere Düşüyor",cover:"https://i.ibb.co/mQTW6Cj/Chat-GPT-mage-8-Haz-2026-22-44-25.png",genres:["Romantik"],status:"Devam Ediyor",author:"Çeviri: Gece Kıyısı",description:"Kalplerin kırıldığı, duyguların yere düştüğü romantik bir hikaye.",views:0,favorites:0,updated:"2026-06-08",chapters:[{id:1,title:"Bölüm 1",date:"2026-06-08",pages:["https://i.ibb.co/BKwMr13t/Screenshot-2026-06-08-19-36-42-552-com-miui-gallery.jpg","https://i.ibb.co/Z6xqzR4g/Screenshot-2026-06-08-19-36-38-797-com-miui-gallery.jpg","https://i.ibb.co/VsRrx01/3-1.jpg","https://i.ibb.co/fLnQs76/Screenshot-2026-06-08-19-35-48-006-com-miui-gallery.jpg","https://i.ibb.co/My7f6YJz/5-1.jpg","https://i.ibb.co/hFcqCZRn/6-1.jpg","https://i.ibb.co/xSQWxFMs/7-1.jpg","https://i.ibb.co/NdZDnSG3/8-1-1.jpg","https://i.ibb.co/G3d91Yf2/9-1-1.jpg","https://i.ibb.co/Q7trYVd5/10-1-1.jpg","https://i.ibb.co/kdvnNGf/11-1-1.jpg","https://i.ibb.co/vCTJv5x8/12-1-1.jpg","https://i.ibb.co/yT76Ybb/13-1-1.jpg","https://i.ibb.co/ycBkL7M1/14-1-1.jpg","https://i.ibb.co/YFvhcgFg/15-1-1.jpg","https://i.ibb.co/v0DmztH/16-1-1.jpg","https://i.ibb.co/Gv0GBbB9/17-1-1.jpg","https://i.ibb.co/sdRmjqnF/18-1-1.jpg","https://i.ibb.co/fYCYK5wv/19-1-1.jpg","https://i.ibb.co/Rp3Q6PRw/20-1-1.jpg","https://i.ibb.co/W4DPLYg0/21-1-1.jpg","https://i.ibb.co/BVFw5Mv5/22-1-1.jpg","https://i.ibb.co/xSwnwK92/23-1-1.jpg","https://i.ibb.co/rfm8JN28/24-1-1.jpg","https://i.ibb.co/bRQBQRkr/25-1-1.jpg","https://i.ibb.co/1GVNzrr3/26-1-1.jpg","https://i.ibb.co/m5Mj7XCt/27-1-1.jpg","https://i.ibb.co/XkzsBxTd/28-1-1.jpg","https://i.ibb.co/gbJm2yR7/29-1-1.jpg","https://i.ibb.co/ZzJbSQ3M/30-1-1.jpg","https://i.ibb.co/gbfvn31p/31-1.jpg","https://i.ibb.co/DPL2YVKz/32-1.jpg","https://i.ibb.co/Vk1cMm4/33-1.jpg","https://i.ibb.co/60Jz52z8/34-1.jpg","https://i.ibb.co/0VFX2ycF/35-1.jpg","https://i.ibb.co/XkFjC6Kp/36-1.jpg","https://i.ibb.co/SDLXMKj7/37-1.jpg","https://i.ibb.co/v4TXWLYc/38-1.jpg","https://i.ibb.co/5gRDfGLq/39-1.jpg","https://i.ibb.co/6RN74Vmb/40-1.jpg","https://i.ibb.co/N6y5qjdR/41-1.jpg","https://i.ibb.co/pBTZ1gqC/42-1.jpg","https://i.ibb.co/wrRM807R/43-1.jpg","https://i.ibb.co/JFsPGpr7/44-1.jpg","https://i.ibb.co/Kzwy8hXB/45-1.jpg","https://i.ibb.co/KpHwLHtj/46-1.jpg","https://i.ibb.co/VWby2mC7/47-1.jpg","https://i.ibb.co/8DWpkfpp/48-1.jpg","https://i.ibb.co/yn6rM3px/49-1.jpg","https://i.ibb.co/cKr08Fmd/50-1.jpg","https://i.ibb.co/rKtLvPwr/51-1.jpg","https://i.ibb.co/S75dpPKC/52-1.jpg","https://i.ibb.co/FLYVKCq0/53-1.jpg"]}]},
+  {id:"abim-bana",type:"manga",title:"Abim Bana Sevgisini Gösteriyor",cover:"https://i.ibb.co/mQTW6Cj/Chat-GPT-mage-8-Haz-2026-22-44-25.png",genres:["Romantik"],status:"Devam Ediyor",author:"Çeviri: Gece Kıyısı",description:"Abisinin sevgisini keşfeden bir kız kardeşin duygusal hikayesi.",views:0,favorites:0,updated:"2026-06-08",chapters:[{id:1,title:"Bölüm 1",date:"2026-06-08",pages:["https://i.ibb.co/jPhWyn0Z/1-2.jpg","https://i.ibb.co/7xkrPsRP/2-2.jpg","https://i.ibb.co/GvNRvNC5/3-2.jpg","https://i.ibb.co/4w9knVKW/4-2.jpg","https://i.ibb.co/8LQH9wnT/5-2.jpg","https://i.ibb.co/v6yyDLmS/6-1-1780874779175.jpg","https://i.ibb.co/7NWWRKSG/7-1-1780874779279.jpg","https://i.ibb.co/JRhBMnYb/8-1.jpg","https://i.ibb.co/DfgHp2Y6/9-1.jpg","https://i.ibb.co/0yGWTsGQ/10-1.jpg","https://i.ibb.co/My5QHJCX/11-1.jpg","https://i.ibb.co/4gXT7PjQ/12-1.jpg","https://i.ibb.co/d4gFBP4y/13-1.jpg","https://i.ibb.co/Nd0WdkFd/14-1.jpg","https://i.ibb.co/mVr5sy5f/15-1.jpg","https://i.ibb.co/VpH6Jvx3/16-1.jpg","https://i.ibb.co/mFDwFVmR/17-1.jpg","https://i.ibb.co/ZRXn9SN5/18-1.jpg","https://i.ibb.co/vxjjBdkM/19-1.jpg","https://i.ibb.co/JW4ySgLX/20-1.jpg","https://i.ibb.co/FL5YvP6M/21-1.jpg","https://i.ibb.co/5XJb9kQ1/22-1.jpg","https://i.ibb.co/nMY4HY2y/23-1.jpg","https://i.ibb.co/LzvN8104/24-1.jpg","https://i.ibb.co/4wSLGRrm/25-1.jpg","https://i.ibb.co/ymbP0y9r/26-1.jpg","https://i.ibb.co/CpPbM9QR/27-1.jpg","https://i.ibb.co/wrzkZZBG/28-1.jpg","https://i.ibb.co/99Tvr4Lk/29-1.jpg","https://i.ibb.co/q313JBqZ/30-1.jpg"]}]},
+  {id:"devlet-sucluları",type:"manga",title:"Devlet Suçluları Zararsız Küçük Çocuklara Dönüştürüyor",cover:"https://i.ibb.co/FLNRH6B6/1-1-1.jpg",genres:["Aksiyon","Fantastik"],status:"Devam Ediyor",author:"Çeviri: Gece Kıyısı",description:"Devlet suçlularının zararsız küçük çocuklara dönüştürüldüğü gizemli bir hikaye.",views:0,favorites:0,updated:"2026-06-14",chapters:[{id:1,title:"Bölüm 1",date:"2026-06-14",pages:["https://i.ibb.co/FLNRH6B6/1-1-1.jpg","https://i.ibb.co/FLNRH6B6/1-1-1.jpg","https://i.ibb.co/tw7rjBZ7/2-2.webp","https://i.ibb.co/5WKjDzXB/3-1.webp","https://i.ibb.co/wNmMTCJf/4-1.webp","https://i.ibb.co/Nd8FbmLB/5-1.webp","https://i.ibb.co/Qv2V4vxX/6.jpg","https://i.ibb.co/GfvYVSPy/7.jpg","https://i.ibb.co/XkJbYywx/8.jpg","https://i.ibb.co/fPTV6JC/9-1.webp","https://i.ibb.co/JNsKQK4/10-1.webp","https://i.ibb.co/7Nzty1Zc/11-1.webp","https://i.ibb.co/LzvDLfXs/12-1.webp","https://i.ibb.co/3mNJVSTG/13.jpg","https://i.ibb.co/TqFJsNBh/14.jpg","https://i.ibb.co/93HCqVqp/15-1.webp","https://i.ibb.co/FLSTg6p3/16-1.webp","https://i.ibb.co/8nP2WTQm/17.jpg","https://i.ibb.co/svZKs76F/18-1.webp","https://i.ibb.co/2YmQt7k2/19-1.webp","https://i.ibb.co/r2XPmmnD/20-1.webp","https://i.ibb.co/HT7yXKFk/21.jpg","https://i.ibb.co/N24f0VjV/22-1.webp","https://i.ibb.co/WrY6JKX/23-1.webp","https://i.ibb.co/WNZtQmts/24-1.webp","https://i.ibb.co/tPNz2DF3/25-1.webp","https://i.ibb.co/CKTtnfsY/26-1.webp","https://i.ibb.co/Nnt7V8VQ/27.jpg","https://i.ibb.co/67tNhkCv/28.jpg","https://i.ibb.co/wrsDGKfN/29-1.webp","https://i.ibb.co/xtdyY8kp/30-1.webp","https://i.ibb.co/ZRSKR6zJ/31.jpg","https://i.ibb.co/jk1q6j7r/32-1.webp","https://i.ibb.co/Y7G01gbX/33-1.webp","https://i.ibb.co/Ng8dKYvM/34-1.webp","https://i.ibb.co/rKFv2v3s/35-1.webp","https://i.ibb.co/H9pd2zr/36.jpg","https://i.ibb.co/jvfNQX4L/37.jpg","https://i.ibb.co/s9WxZ8xJ/38.jpg","https://i.ibb.co/QvytZDKq/39-1.webp","https://i.ibb.co/hNt9c0D/40-1.webp","https://i.ibb.co/wN0wkHtT/41.jpg","https://i.ibb.co/gh3THcc/42-1.webp","https://i.ibb.co/qL8rTnXC/43-1.webp","https://i.ibb.co/tMTBbCnC/44.jpg"]}]},
+  {id:"ponpon-kizlar",type:"manga",title:"Ponpon Kızlar",cover:"https://i.ibb.co/mQTW6Cj/Chat-GPT-mage-8-Haz-2026-22-44-25.png",genres:["Romantik"],status:"Devam Ediyor",author:"Çeviri: Gece Kıyısı",description:"Neşeli ve enerjik ponpon kızların romantik maceraları.",views:0,favorites:0,updated:"2026-06-08",chapters:[{id:1,title:"Bölüm 1",date:"2026-06-08",pages:["https://i.ibb.co/Lhsbbj2z/Screenshot-2026-06-08-18-51-27-226-com-miui-gallery.jpg","https://i.ibb.co/DPzBQ8gz/Screenshot-2026-06-08-18-51-20-565-com-miui-gallery.jpg","https://i.ibb.co/d4Rkmq15/Screenshot-2026-06-08-18-51-19-343-com-miui-gallery.jpg","https://i.ibb.co/Gfscy9Q8/Screenshot-2026-06-08-18-51-18-144-com-miui-gallery.jpg","https://i.ibb.co/B28d1fJm/Screenshot-2026-06-08-18-51-16-969-com-miui-gallery.jpg","https://i.ibb.co/B5XsRBTs/Screenshot-2026-06-08-18-51-15-643-com-miui-gallery.jpg","https://i.ibb.co/FkLLRxk5/Screenshot-2026-06-08-18-51-12-381-com-miui-gallery.jpg","https://i.ibb.co/WvRqpZzS/Screenshot-2026-06-08-18-51-11-178-com-miui-gallery.jpg","https://i.ibb.co/5gWXVkhK/Screenshot-2026-06-08-18-51-09-915-com-miui-gallery.jpg","https://i.ibb.co/RkcRMs0j/Screenshot-2026-06-08-18-51-08-572-com-miui-gallery.jpg","https://i.ibb.co/pFGjP1r/Screenshot-2026-06-08-18-51-07-282-com-miui-gallery.jpg","https://i.ibb.co/wN4BM74P/Screenshot-2026-06-08-18-51-06-029-com-miui-gallery.jpg","https://i.ibb.co/C3dY9bf3/Screenshot-2026-06-08-18-51-04-698-com-miui-gallery.jpg","https://i.ibb.co/Dgg8rPdT/Screenshot-2026-06-08-18-51-03-454-com-miui-gallery.jpg","https://i.ibb.co/TDZSRK61/Screenshot-2026-06-08-18-51-02-080-com-miui-gallery.jpg","https://i.ibb.co/r2dTbrBs/Screenshot-2026-06-08-18-51-00-652-com-miui-gallery.jpg","https://i.ibb.co/sxm6Gfm/Screenshot-2026-06-08-18-50-59-273-com-miui-gallery.jpg","https://i.ibb.co/2YjVrcJw/Screenshot-2026-06-08-18-50-57-910-com-miui-gallery.jpg","https://i.ibb.co/LdDp0Wyb/Screenshot-2026-06-08-18-50-56-624-com-miui-gallery.jpg","https://i.ibb.co/rK0FQ3GB/Screenshot-2026-06-08-18-50-55-371-com-miui-gallery.jpg","https://i.ibb.co/C3Ty1dZF/Screenshot-2026-06-08-18-50-54-199-com-miui-gallery.jpg","https://i.ibb.co/qLRhC1rB/Screenshot-2026-06-08-18-50-52-992-com-miui-gallery.jpg","https://i.ibb.co/cK3VhX4w/Screenshot-2026-06-08-18-50-51-790-com-miui-gallery.jpg","https://i.ibb.co/RTKgDB6k/Screenshot-2026-06-08-18-50-50-618-com-miui-gallery.jpg","https://i.ibb.co/RGFzdk7H/Screenshot-2026-06-08-18-50-49-365-com-miui-gallery.jpg","https://i.ibb.co/fYz3D88c/Screenshot-2026-06-08-18-50-47-351-com-miui-gallery.jpg","https://i.ibb.co/whjpH3T5/Screenshot-2026-06-08-18-50-46-207-com-miui-gallery.jpg","https://i.ibb.co/SDjrB8gq/Screenshot-2026-06-08-18-50-44-990-com-miui-gallery.jpg","https://i.ibb.co/C3kZYDym/Screenshot-2026-06-08-18-50-43-766-com-miui-gallery.jpg","https://i.ibb.co/BVvZXGCh/Screenshot-2026-06-08-18-50-42-543-com-miui-gallery.jpg","https://i.ibb.co/BV8KwDx6/Screenshot-2026-06-08-18-50-41-028-com-miui-gallery.jpg","https://i.ibb.co/PGfZ4YF5/Screenshot-2026-06-08-18-50-38-825-com-miui-gallery.jpg"]}]},
+];
+
+// ══ STATE ══
+let currentPage = 'home';
+let currentMangaId = null;
+let currentChapterId = null;
+let listActiveGenre = 'Tümü';
+let homeActiveGenre = 'Tümü';
+
+// ══ UTILS ══
+function formatDate(d){const now=new Date(),date=new Date(d),diff=Math.floor((now-date)/86400000);if(diff===0)return'Bugün';if(diff===1)return'Dün';if(diff<7)return diff+'gün önce';if(diff<30)return Math.floor(diff/7)+'hafta önce';if(diff<365)return Math.floor(diff/30)+'ay önce';return Math.floor(diff/365)+'yıl önce';}
+function formatNum(n){return n>=1000?(n/1000).toFixed(1)+'B':n;}
+function getBookmarks(){return JSON.parse(localStorage.getItem('bm')||'[]');}
+function toggleBookmark(id){let bm=getBookmarks();if(bm.includes(id)){bm=bm.filter(x=>x!==id);showToast('Kaydedilenlerden çıkarıldı');}else{bm.push(id);showToast('Kaydedildi! ❤️');}localStorage.setItem('bm',JSON.stringify(bm));return bm.includes(id);}
+function isBookmarked(id){return getBookmarks().includes(id);}
+function getRead(mid){return JSON.parse(localStorage.getItem('r_'+mid)||'[]');}
+function markRead(mid,cid){let r=getRead(mid);if(!r.includes(cid))r.push(cid);localStorage.setItem('r_'+mid,JSON.stringify(r));}
+function isRead(mid,cid){return getRead(mid).includes(cid);}
+let _tt;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2000);}
+
+// ══ PAGE ROUTER ══
+function showPage(page, mangaId, chapterId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  currentPage = page;
+  document.getElementById('page-'+page).classList.add('active');
+  if(document.getElementById('nav-'+page)) document.getElementById('nav-'+page).classList.add('active');
+  window.scrollTo(0,0);
+  if(page==='home') renderHome();
+  if(page==='list') renderList();
+  if(page==='manga'&&mangaId) renderMangaDetail(mangaId);
+  if(page==='reader'&&mangaId&&chapterId) openReader(mangaId, chapterId);
+  if(page==='bookmarks') renderBookmarks();
+}
+
+function goBackFromReader(){showPage('manga', currentMangaId);}
+
+// ══ CARD ══
+function renderCard(manga){
+  const latest=manga.chapters[manga.chapters.length-1];
+  const saved=isBookmarked(manga.id);
+  const done=manga.status==='Tamamlandı';
+  return`<div class="manga-card" onclick="showPage('manga','${manga.id}')">
+    <div class="cover-wrap">
+      <img src="${manga.cover}" alt="${manga.title}" loading="lazy">
+      <span class="status-badge ${done?'completed':''}">${done?'Bitti':'Devam'}</span>
+      <button class="bookmark-btn ${saved?'saved':''}" onclick="event.stopPropagation();handleBmCard(this,'${manga.id}')">♥</button>
+    </div>
+    <div class="card-info">
+      <div class="card-title">${manga.title}</div>
+      <div class="card-chapter">${latest?'Bl. '+latest.id:''}</div>
+      <div class="card-date">${latest?formatDate(latest.date):''}</div>
+    </div>
+  </div>`;
+}
+
+function handleBmCard(btn,id){const s=toggleBookmark(id);btn.classList.toggle('saved',s);}
+
+// ══ HOME ══
+function renderHome(){
+  const hero=[...MANGA_DATA].sort((a,b)=>b.views-a.views)[0];
+  const latest=hero.chapters[hero.chapters.length-1];
+  document.getElementById('hero-section').innerHTML=`<div class="container"><div class="hero-inner">
+    <div class="hero-cover"><img src="${hero.cover}" alt="${hero.title}"></div>
+    <div class="hero-info">
+      <div class="hero-badge">🔥 En Popüler</div>
+      <div class="hero-title">${hero.title}</div>
+      <div class="stats-row"><span>👁 ${formatNum(hero.views)}</span><span>♥ ${formatNum(hero.favorites)}</span><span>${hero.genres[0]}</span></div>
+      <div class="hero-desc">${hero.description}</div>
+      <button class="hero-btn" onclick="showPage('manga','${hero.id}')">${latest?'Bl. '+latest.id+' Oku':'Seriyi Gör'}</button>
+    </div>
+  </div></div>`;
+
+  const genres=['Tümü',...new Set(MANGA_DATA.flatMap(m=>m.genres))];
+  document.getElementById('home-genre-filter').innerHTML=genres.map(g=>`<div class="genre-pill ${g===homeActiveGenre?'active':''}" onclick="setHomeGenre('${g}',this)">${g}</div>`).join('');
+
+  renderHomeUpdated();
+  renderHomePopular();
+  renderHomeNew();
+}
+
+function setHomeGenre(g,el){homeActiveGenre=g;document.querySelectorAll('#home-genre-filter .genre-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderHomePopular();renderHomeNew();}
+
+function homeFiltered(){return homeActiveGenre==='Tümü'?MANGA_DATA:MANGA_DATA.filter(m=>m.genres.includes(homeActiveGenre));}
+
+function renderHomeUpdated(){
+  const sorted=[...MANGA_DATA].sort((a,b)=>new Date(b.chapters[b.chapters.length-1]?.date||0)-new Date(a.chapters[a.chapters.length-1]?.date||0)).slice(0,6);
+  document.getElementById('recently-updated').innerHTML=sorted.map(m=>{
+    const l=m.chapters[m.chapters.length-1];
+    return`<div class="updated-item" onclick="showPage('manga','${m.id}')">
+      <img src="${m.cover}" alt="${m.title}" loading="lazy">
+      <div class="updated-info">
+        <div class="updated-title">${m.title}</div>
+        <div class="updated-chapter">${l?'Bölüm '+l.id:''}</div>
+        <div class="updated-date">${l?formatDate(l.date):''}</div>
+        <div class="updated-genres">${m.genres.slice(0,3).map(g=>`<span class="genre-tag">${g}</span>`).join('')}</div>
+      </div>
+      <div style="color:var(--muted);font-size:18px">›</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHomePopular(){
+  const d=[...homeFiltered()].sort((a,b)=>b.views-a.views).slice(0,6);
+  document.getElementById('popular-grid').innerHTML=d.length?d.map(renderCard).join(''):'<div class="empty-state" style="grid-column:1/-1"><div class="icon">🔍</div><p>Bu türde seri yok.</p></div>';
+}
+
+function renderHomeNew(){
+  const d=[...homeFiltered()].reverse().slice(0,6);
+  document.getElementById('new-grid').innerHTML=d.map(renderCard).join('');
+}
+
+// ══ LIST ══
+function renderList(){
+  const sort=document.getElementById('sort-select').value;
+  const status=document.getElementById('status-select').value;
+  const genres=['Tümü',...new Set(MANGA_DATA.flatMap(m=>m.genres))];
+  document.getElementById('list-genre-filter').innerHTML=genres.map(g=>`<div class="genre-pill ${g===listActiveGenre?'active':''}" onclick="setListGenre('${g}',this)">${g}</div>`).join('');
+
+  let data=[...MANGA_DATA];
+  if(listActiveGenre!=='Tümü') data=data.filter(m=>m.genres.includes(listActiveGenre));
+  if(status==='ongoing') data=data.filter(m=>m.status==='Devam Ediyor');
+  if(status==='completed') data=data.filter(m=>m.status==='Tamamlandı');
+  if(sort==='updated') data.sort((a,b)=>new Date(b.chapters[b.chapters.length-1]?.date||0)-new Date(a.chapters[a.chapters.length-1]?.date||0));
+  if(sort==='popular') data.sort((a,b)=>b.views-a.views);
+  if(sort==='az') data.sort((a,b)=>a.title.localeCompare(b.title,'tr'));
+
+  document.getElementById('list-count').textContent=data.length+' seri';
+  document.getElementById('list-grid').innerHTML=data.length?data.map(renderCard).join(''):'<div class="empty-state" style="grid-column:1/-1"><div class="icon">🔍</div><p>Seri bulunamadı.</p></div>';
+}
+
+function setListGenre(g,el){listActiveGenre=g;document.querySelectorAll('#list-genre-filter .genre-pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderList();}
+
+// ══ MANGA DETAIL ══
+function renderMangaDetail(id){
+  currentMangaId=id;
+  const manga=MANGA_DATA.find(m=>m.id===id);
+  if(!manga){document.getElementById('manga-detail-content').innerHTML='<div class="empty-state"><div class="icon">😔</div><p>Manga bulunamadı.</p></div>';return;}
+  const saved=isBookmarked(id);
+  const done=manga.status==='Tamamlandı';
+  const firstUnread=manga.chapters.find(c=>!isRead(id,c.id));
+  document.getElementById('manga-detail-content').innerHTML=`
+    <button class="back-btn" onclick="showPage('home')">← Geri</button>
+    <div class="manga-detail-top">
+      <div class="manga-detail-cover"><img src="${manga.cover}" alt="${manga.title}"></div>
+      <div class="manga-detail-info">
+        <div class="manga-detail-title">${manga.title}</div>
+        <div class="manga-detail-meta">✍️ <strong>${manga.author}</strong></div>
+        <div class="manga-detail-meta"><span class="stat-chip">👁 ${formatNum(manga.views)}</span> <span class="stat-chip">♥ ${formatNum(manga.favorites)}</span></div>
+        <div class="manga-detail-meta">Durum: <strong style="color:${done?'var(--success)':'var(--accent)'}">${manga.status}</strong></div>
+        <div class="genre-list">${manga.genres.map(g=>`<span class="genre-tag-lg">${g}</span>`).join('')}</div>
+        <div class="manga-detail-actions">
+          <button class="btn-primary" onclick="showPage('reader','${id}',${firstUnread?firstUnread.id:manga.chapters[0].id})">▶ ${firstUnread&&firstUnread.id!==1?'Bl. '+firstUnread.id+"'den Devam":'Okumaya Başla'}</button>
+          <button class="btn-outline ${saved?'saved':''}" id="detail-bm" onclick="handleDetailBm('${id}')">
+            ${saved?'♥ Kaydedildi':'♡ Kaydet'}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="manga-desc">${manga.description}</div>
+    <div class="section-title" style="margin-bottom:12px"><h2>📖 Bölümler</h2><div class="line"></div><span style="font-size:12px;color:var(--muted)">${manga.chapters.length} bölüm</span></div>
+    <div class="chapter-list">
+      ${[...manga.chapters].reverse().map(ch=>{
+        const read=isRead(id,ch.id);
+        return`<div class="chapter-item ${read?'read':''}" onclick="showPage('reader','${id}',${ch.id})">
+          <div class="chapter-item-left"><div class="chapter-item-title">${ch.title}</div><div class="chapter-item-date">${formatDate(ch.date)}</div></div>
+          <div class="chapter-item-right">${read?'<span class="read-badge">✓ Okundu</span>':''}<span style="color:var(--muted);font-size:16px">›</span></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function handleDetailBm(id){const s=toggleBookmark(id);const btn=document.getElementById('detail-bm');if(btn){btn.classList.toggle('saved',s);btn.innerHTML=s?'♥ Kaydedildi':'♡ Kaydet';}}
+
+// ══ READER ══
+function openReader(mangaId, chId){
+  currentMangaId=mangaId;
+  currentChapterId=chId;
+  const manga=MANGA_DATA.find(m=>m.id===mangaId);
+  if(!manga) return;
+  const chIndex=manga.chapters.findIndex(c=>c.id===chId);
+  const chapter=manga.chapters[chIndex];
+  if(!chapter) return;
+
+  markRead(mangaId, chId);
+
+  document.getElementById('r-title').textContent=manga.title;
+  document.getElementById('r-chapter').textContent=chapter.title;
+
+  const hasPrev=chIndex>0;
+  const hasNext=chIndex<manga.chapters.length-1;
+  document.getElementById('btn-prev').disabled=false;
+  document.getElementById('btn-next').disabled=false;
+
+  document.getElementById('chapter-select').innerHTML=manga.chapters.map(c=>`<option value="${c.id}" ${c.id===chId?'selected':''}>${c.title}</option>`).join('');
+
+  const isManhwa = manga.type === 'manhwa';
+  const pages=document.getElementById('reader-pages');
+  pages.innerHTML='';
+  pages.style.display = isManhwa ? 'block' : 'flex';
+  pages.style.flexDirection = isManhwa ? '' : 'column';
+  pages.style.alignItems = isManhwa ? '' : 'center';
+
+  chapter.pages.forEach((src,i)=>{
+    const img=document.createElement('img');
+    img.src=src;
+    img.alt='Sayfa '+(i+1);
+    img.loading=i<3?'eager':'lazy';
+    if(!isManhwa){ img.style.display='none'; if(i===0) img.style.display='block'; }
+    else { img.style.display='block'; }
+    pages.appendChild(img);
+  });
+
+  // Tap zone'lar sadece sayfa-sayfa (manga) modunda aktif
+  const tapLeft=document.getElementById('tap-left');
+  const tapRight=document.getElementById('tap-right');
+  if(tapLeft) tapLeft.style.display=isManhwa?'none':'block';
+  if(tapRight) tapRight.style.display=isManhwa?'none':'block';
+
+  const counter=document.getElementById('page-counter');
+  if(isManhwa){
+    if(counter) counter.textContent='';
+    document.getElementById('btn-prev').textContent='‹ Önceki Bölüm';
+    document.getElementById('btn-next').textContent='Sonraki Bölüm ›';
+    document.getElementById('btn-prev').disabled=!hasPrev;
+    document.getElementById('btn-next').disabled=!hasNext;
+  } else {
+    if(counter) counter.textContent='1 / '+chapter.pages.length;
+    document.getElementById('btn-prev').textContent='‹ Önceki';
+    document.getElementById('btn-next').textContent='Sonraki ›';
+    document.getElementById('btn-prev').disabled=false;
+    document.getElementById('btn-next').disabled=false;
+  }
+
+  window.currentPage=0;
+  window.totalPages=chapter.pages.length;
+  window.isManhwaMode=isManhwa;
+  window.goPage=function(dir){
+    const imgs=pages.querySelectorAll('img');
+    imgs[window.currentPage].style.display='none';
+    window.currentPage+=dir;
+    if(window.currentPage<0) window.currentPage=0;
+    if(window.currentPage>=imgs.length) window.currentPage=imgs.length-1;
+    imgs[window.currentPage].style.display='block';
+    if(counter) counter.textContent=(window.currentPage+1)+' / '+imgs.length;
+    window.scrollTo(0,0);
+    const endCard=document.getElementById('reader-end-card');
+    if(endCard && !window.isManhwaMode){
+      endCard.style.display=window.currentPage>=imgs.length-1?'block':'none';
+    }
+  };
+
+  const isLastPage=window.currentPage>=chapter.pages.length-1;
+  document.getElementById('reader-end-card').style.display=isManhwa||isLastPage?'block':'none';
+  document.getElementById('reader-end-card').innerHTML=`
+    <div class="end-card">
+      <h3>Bölüm Sonu 🎉</h3>
+      <p>${hasNext?'Bir sonraki bölüme geçmeye hazır mısın?':'Bu serinin tüm bölümlerini okudun!'}</p>
+      <div class="end-btns">
+        <button class="end-btn" style="background:var(--bg3);color:var(--text)" onclick="showPage('manga','${mangaId}')">← Seri Sayfası</button>
+        ${hasNext?`<button class="end-btn" style="background:var(--accent);color:white" onclick="readerNav(1)">Sonraki Bölüm ›</button>`:''}
+      </div>
+    </div>`;
+}
+
+function readerTapZone(dir){
+  if(window.isManhwaMode) return;
+  goPageBtn(dir);
+}
+function goPageBtn(dir){
+  const manga=MANGA_DATA.find(m=>m.id===currentMangaId);
+  const chIdx=manga.chapters.findIndex(c=>c.id===currentChapterId);
+  const chapter=manga.chapters[chIdx];
+  if(window.isManhwaMode){
+    readerNav(dir);
+    return;
+  }
+  const newPage=(window.currentPage||0)+dir;
+  if(newPage>=0 && newPage<chapter.pages.length){
+    window.goPage(dir);
+  } else if(dir>0 && chIdx<manga.chapters.length-1){
+    readerNav(1);
+  } else if(dir<0 && chIdx>0){
+    readerNav(-1);
+  }
+}
+function readerNav(dir){
+  const manga=MANGA_DATA.find(m=>m.id===currentMangaId);
+  const idx=manga.chapters.findIndex(c=>c.id===currentChapterId);
+  const next=manga.chapters[idx+dir];
+  if(next) openReader(currentMangaId, next.id);
+  window.scrollTo(0,0);
+}
+
+// ══ BOOKMARKS ══
+function renderBookmarks(){
+  const bm=getBookmarks();
+  const data=MANGA_DATA.filter(m=>bm.includes(m.id));
+  document.getElementById('bm-count').textContent=data.length+' seri';
+  document.getElementById('bookmarks-grid').innerHTML=data.length?data.map(renderCard).join(''):'<div class="empty-state" style="grid-column:1/-1"><div class="icon">♡</div><p>Henüz kaydettiğin seri yok.</p><br><span style="color:var(--accent);cursor:pointer" onclick="showPage(\'home\')">Manga keşfet</span></div>';
+}
+
+// ══ SEARCH ══
+document.getElementById('searchInput').addEventListener('input',function(){
+  const q=this.value.trim().toLowerCase();
+  const res=document.getElementById('searchResults');
+  if(q.length<2){res.classList.remove('show');return;}
+  const matches=MANGA_DATA.filter(m=>m.title.toLowerCase().includes(q)||m.genres.some(g=>g.toLowerCase().includes(q))).slice(0,6);
+  if(!matches.length){res.classList.remove('show');return;}
+  res.innerHTML=matches.map(m=>`<div class="search-item" onclick="showPage('manga','${m.id}');document.getElementById('searchInput').value='';document.getElementById('searchResults').classList.remove('show')">
+    <img src="${m.cover}" alt="${m.title}">
+    <div><div class="search-item-title">${m.title}</div><div class="search-item-meta">${m.genres.slice(0,2).join(' · ')}</div></div>
+  </div>`).join('');
+  res.classList.add('show');
+});
+document.addEventListener('click',function(e){if(!e.target.closest('.search-wrap')) document.getElementById('searchResults').classList.remove('show');});
+
+// ══ INIT ══
+renderHome();
+</script>
+</body>
+</html>
